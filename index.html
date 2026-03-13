@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Oscillation Analogy — LC Circuit &amp; Spring</title>
+<style>
+  :root {
+    --ink: #0e0d0b; --paper: #f5f2eb; --cream: #ede9df;
+    --purple: #4a3fa5; --purple-light: #e8e6f8;
+    --teal: #0d6e54; --teal-light: #ddf2ea;
+    --amber: #b86e10; --muted: #7a7669;
+    --border: rgba(14,13,11,0.13);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: Georgia, serif; font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 16px 48px; background: rgba(245,242,235,0.93); border-bottom: 1px solid var(--border); }
+  .nav-logo { font-size: 17px; font-style: italic; color: var(--ink); text-decoration: none; }
+  .nav-links { display: flex; gap: 26px; }
+  .nav-links a { font-size: 12px; color: var(--muted); text-decoration: none; font-family: 'Courier New', monospace; letter-spacing: .05em; transition: color .2s; }
+  .nav-links a:hover { color: var(--ink); }
+  .badge { font-family: 'Courier New', monospace; font-size: 11px; background: var(--purple-light); color: var(--purple); padding: 4px 12px; border-radius: 20px; }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 120px 48px 80px; position: relative; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 50% at 80% 40%, rgba(74,63,165,.06) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 20% 70%, rgba(13,110,84,.05) 0%, transparent 70%); }
+  .eyebrow { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: .14em; color: var(--purple); text-transform: uppercase; margin-bottom: 20px; opacity: 0; animation: fu .7s .1s forwards; }
+  .hero h1 { font-size: clamp(44px,7vw,82px); line-height: 1.04; letter-spacing: -.03em; max-width: 860px; margin-bottom: 26px; font-style: italic; opacity: 0; animation: fu .8s .25s forwards; }
+  .hero h1 em { color: var(--purple); }
+  .hero-sub { font-size: 17px; color: var(--muted); max-width: 500px; line-height: 1.7; margin-bottom: 42px; font-family: Arial, sans-serif; font-style: normal; opacity: 0; animation: fu .8s .4s forwards; }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; opacity: 0; animation: fu .8s .55s forwards; }
+  .btn-d { background: var(--ink); color: var(--paper); font-family: 'Courier New', monospace; font-size: 12px; letter-spacing: .05em; padding: 13px 28px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: opacity .2s, transform .15s; }
+  .btn-d:hover { opacity: .82; transform: translateY(-1px); }
+  .btn-o { background: transparent; color: var(--ink); font-family: 'Courier New', monospace; font-size: 12px; letter-spacing: .05em; padding: 13px 28px; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: background .2s; }
+  .btn-o:hover { background: var(--cream); }
+
+  /* AUTHOR */
+  .author-strip { background: var(--ink); color: var(--paper); padding: 18px 48px; display: flex; align-items: center; gap: 16px; opacity: 0; animation: fu .8s .7s forwards; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #7f77dd, #3daa88); display: flex; align-items: center; justify-content: center; font-size: 18px; font-style: italic; color: #fff; flex-shrink: 0; }
+  .author-name { font-weight: bold; font-size: 15px; }
+  .author-role { color: rgba(245,242,235,.5); font-family: 'Courier New', monospace; font-size: 12px; margin-top: 2px; }
+  .star-badge { margin-left: auto; font-family: 'Courier New', monospace; font-size: 11px; background: rgba(245,242,235,.1); color: rgba(245,242,235,.7); padding: 5px 14px; border-radius: 20px; border: 1px solid rgba(245,242,235,.15); white-space: nowrap; }
+
+  /* SECTIONS */
+  section { padding: 88px 48px; }
+  .sec-label { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .sec-title { font-size: clamp(30px,4vw,50px); line-height: 1.1; letter-spacing: -.025em; margin-bottom: 18px; font-style: italic; }
+  .sec-body { font-size: 16px; color: var(--muted); line-height: 1.75; max-width: 560px; font-family: Arial, sans-serif; }
+
+  /* ANALOGY */
+  .analogy-section { background: var(--cream); }
+  .analogy-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 44px; }
+  .acol { padding: 36px 30px; background: var(--paper); }
+  .acol:first-child { border-right: 1px solid var(--border); }
+  .acol-head { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-p { background: var(--purple); } .dot-t { background: var(--teal); }
+  .acol-title { font-size: 20px; font-style: italic; }
+  .arow { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; font-family: Arial, sans-serif; gap: 8px; }
+  .arow:last-child { border-bottom: none; }
+  .sym { font-family: 'Courier New', monospace; font-size: 12px; background: var(--cream); padding: 2px 7px; border-radius: 3px; border: 1px solid var(--border); white-space: nowrap; }
+  .adesc { color: var(--muted); font-size: 12px; text-align: right; }
+  .bridge { grid-column: span 2; background: var(--ink); display: flex; justify-content: center; align-items: center; gap: 20px; padding: 15px; flex-wrap: wrap; }
+  .bitem { font-family: 'Courier New', monospace; font-size: 12px; color: rgba(245,242,235,.6); display: flex; align-items: center; gap: 7px; }
+  .bsep { color: rgba(245,242,235,.2); font-size: 18px; }
+
+  /* SIM */
+  .sim-section { background: var(--paper); }
+  .sim-wrap { margin-top: 44px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .sim-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 20px; border-bottom: 1px solid var(--border); background: var(--cream); }
+  .dots3 { display: flex; gap: 6px; }
+  .d3 { width: 10px; height: 10px; border-radius: 50%; }
+  .d3:nth-child(1){background:#f07a6a;} .d3:nth-child(2){background:#f0c060;} .d3:nth-child(3){background:#6cc070;}
+  .sim-title { font-family: 'Courier New', monospace; font-size: 12px; color: var(--muted); }
+  .sim-panels { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
+  .sp { padding: 20px; background: var(--paper); }
+  .sp:first-child { border-right: 1px solid var(--border); }
+  .sp-label { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px; display: flex; justify-content: space-between; }
+  .lp { color: var(--purple); } .lt { color: var(--teal); } .lr { color: var(--muted); }
+  canvas { display: block; width: 100%; }
+  .metrics { display: grid; grid-template-columns: repeat(4,1fr); border-bottom: 1px solid var(--border); background: var(--cream); }
+  .met { padding: 15px 16px; text-align: center; border-right: 1px solid var(--border); }
+  .met:last-child { border-right: none; }
+  .met-l { font-family: 'Courier New', monospace; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .met-v { font-size: 22px; font-style: italic; letter-spacing: -.02em; }
+  .controls { padding: 22px; background: var(--cream); display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .ctrl-title { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .cr { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .cr label { font-family: 'Courier New', monospace; font-size: 12px; color: var(--muted); min-width: 90px; }
+  .cr input[type=range] { flex: 1; accent-color: var(--ink); cursor: pointer; }
+  .cv { font-family: 'Courier New', monospace; font-size: 12px; min-width: 16px; text-align: right; }
+
+  /* EQ */
+  .eq-sec { background: var(--ink); color: var(--paper); }
+  .eq-sec .sec-label { color: rgba(245,242,235,.35); }
+  .eq-sec .sec-title { color: var(--paper); }
+  .eq-sec .sec-body  { color: rgba(245,242,235,.5); }
+  .eq-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 44px; }
+  .eq-card { background: rgba(245,242,235,.05); border: 1px solid rgba(245,242,235,.1); border-radius: 8px; padding: 24px 20px; transition: background .2s; }
+  .eq-card:hover { background: rgba(245,242,235,.09); }
+  .eq-card-lbl { font-family: 'Courier New', monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(245,242,235,.35); margin-bottom: 12px; }
+  .eq-formula { font-family: 'Courier New', monospace; font-size: 18px; color: var(--paper); margin-bottom: 10px; line-height: 1.5; }
+  .hp { color: #afa9ec; } .ht { color: #5dcaa5; } .ha { color: #ef9f27; }
+  .eq-desc { font-size: 13px; color: rgba(245,242,235,.42); line-height: 1.65; font-family: Arial, sans-serif; }
+
+  /* FOOTER */
+  footer { background: var(--cream); border-top: 1px solid var(--border); padding: 34px 48px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+  .fl { font-size: 17px; font-style: italic; }
+  .fl span { display: block; color: var(--muted); font-style: normal; font-size: 13px; font-family: Arial, sans-serif; margin-top: 4px; }
+  .fr { font-family: 'Courier New', monospace; font-size: 12px; color: var(--muted); text-align: right; line-height: 1.9; }
+
+  @keyframes fu { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media(max-width:768px){
+    nav { padding: 12px 18px; }
+    .nav-links { display: none; }
+    .hero, section { padding-left: 18px; padding-right: 18px; }
+    .author-strip { padding: 14px 18px; }
+    .analogy-grid { grid-template-columns: 1fr; }
+    .acol:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+    .bridge { grid-column: span 1; }
+    .sim-panels { grid-template-columns: 1fr; }
+    .sp:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .met:nth-child(2){ border-right: none; }
+    .controls { grid-template-columns: 1fr; }
+    .eq-cards { grid-template-columns: 1fr; }
+    footer { flex-direction: column; }
+    .fr { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">Oscillation Analogy</a>
+  <div class="nav-links">
+    <a href="#analogy">Analogy</a>
+    <a href="#simulation">Simulation</a>
+    <a href="#equations">Equations</a>
+  </div>
+  <span class="badge">Physics</span>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <p class="eyebrow">Electromagnetic &times; Mechanical</p>
+  <h1>The same equation,<br><em>two worlds</em> apart.</h1>
+  <p class="hero-sub">An LC circuit and a spring&ndash;mass system obey identical mathematics. Explore the profound analogy between electricity and motion.</p>
+  <div class="cta">
+    <a href="#simulation" class="btn-d">Launch Simulation</a>
+    <a href="#analogy" class="btn-o">See the Analogy</a>
+  </div>
+</section>
+
+<div class="author-strip">
+  <div class="avatar">A</div>
+  <div>
+    <div class="author-name">Adam</div>
+    <div class="author-role">Mr. Steve's smartest &amp; favourite student</div>
+  </div>
+  <div class="star-badge">&#11088; Top of the class</div>
+</div>
+
+<section class="analogy-section" id="analogy">
+  <div class="reveal">
+    <p class="sec-label">01 &mdash; The Correspondence</p>
+    <h2 class="sec-title">Every variable has its twin</h2>
+    <p class="sec-body">The governing differential equations are structurally identical. Each quantity in the LC circuit maps precisely to a mechanical counterpart.</p>
+  </div>
+  <div class="analogy-grid reveal" style="transition-delay:.15s">
+    <div class="acol">
+      <div class="acol-head"><div class="dot dot-p"></div><span class="acol-title">LC Circuit</span></div>
+      <div class="arow"><span>Inductance <span class="sym">L</span></span><span class="adesc">Inertia (stores B-field)</span></div>
+      <div class="arow"><span>Capacitance <span class="sym">C</span></span><span class="adesc">Compliance (stores E-field)</span></div>
+      <div class="arow"><span>Charge <span class="sym">Q</span></span><span class="adesc">State variable</span></div>
+      <div class="arow"><span>Current <span class="sym">I=dQ/dt</span></span><span class="adesc">Rate of change</span></div>
+      <div class="arow"><span>Voltage <span class="sym">V</span></span><span class="adesc">Driving quantity</span></div>
+      <div class="arow"><span><span class="sym">&omega;=1/&radic;(LC)</span></span><span class="adesc">Natural frequency</span></div>
+    </div>
+    <div class="acol">
+      <div class="acol-head"><div class="dot dot-t"></div><span class="acol-title">Spring&ndash;Mass</span></div>
+      <div class="arow"><span>Mass <span class="sym">m</span></span><span class="adesc">Inertia (stores KE)</span></div>
+      <div class="arow"><span>Spring const. <span class="sym">1/k</span></span><span class="adesc">Compliance (stores PE)</span></div>
+      <div class="arow"><span>Position <span class="sym">x</span></span><span class="adesc">State variable</span></div>
+      <div class="arow"><span>Velocity <span class="sym">v=dx/dt</span></span><span class="adesc">Rate of change</span></div>
+      <div class="arow"><span>Force <span class="sym">F</span></span><span class="adesc">Driving quantity</span></div>
+      <div class="arow"><span><span class="sym">&omega;=&radic;(k/m)</span></span><span class="adesc">Natural frequency</span></div>
+    </div>
+    <div class="bridge">
+      <div class="bitem"><span style="color:#afa9ec">&#9679;</span> E-field &harr; B-field</div>
+      <span class="bsep">|</span>
+      <div class="bitem"><span style="color:#5dcaa5">&#9679;</span> PE &harr; KE</div>
+      <span class="bsep">|</span>
+      <div class="bitem" style="color:rgba(245,242,235,.38)">Both obey: y&#776; + &omega;&sup2;y = 0</div>
+    </div>
+  </div>
+</section>
+
+<section class="sim-section" id="simulation">
+  <div class="reveal">
+    <p class="sec-label">02 &mdash; Live Simulation</p>
+    <h2 class="sec-title">Watch them oscillate in sync</h2>
+    <p class="sec-body">Both systems start at maximum displacement. Drag the sliders to change each system's parameters and watch the frequencies diverge.</p>
+  </div>
+  <div class="sim-wrap reveal" style="transition-delay:.2s">
+    <div class="sim-head">
+      <div class="dots3"><div class="d3"></div><div class="d3"></div><div class="d3"></div></div>
+      <div class="sim-title">oscillation-sim &mdash; running</div>
+      <div id="fps" style="font-family:'Courier New',monospace;font-size:11px;color:var(--muted)">60 fps</div>
+    </div>
+    <div class="sim-panels">
+      <div class="sp">
+        <div class="sp-label"><span class="lp">LC Circuit</span><span class="lr">electromagnetic</span></div>
+        <canvas id="lcC" height="200"></canvas>
+      </div>
+      <div class="sp">
+        <div class="sp-label"><span class="lt">Spring&ndash;Mass</span><span class="lr">mechanical</span></div>
+        <canvas id="spC" height="200"></canvas>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="met"><div class="met-l">Phase &theta;</div><div class="met-v" id="mPhase">0&deg;</div></div>
+      <div class="met"><div class="met-l">Q / x</div><div class="met-v" id="mQ">1.00</div></div>
+      <div class="met"><div class="met-l">I / v</div><div class="met-v" id="mI">0.00</div></div>
+      <div class="met"><div class="met-l">Period T</div><div class="met-v" id="mT">6.28s</div></div>
+    </div>
+    <div class="controls">
+      <div>
+        <div class="ctrl-title">LC Circuit</div>
+        <div class="cr"><label>Inductance L</label><input type="range" min="1" max="10" value="4" step="1" id="sL"><span class="cv" id="vL">4</span></div>
+        <div class="cr"><label>Capacitance C</label><input type="range" min="1" max="10" value="4" step="1" id="sC"><span class="cv" id="vC">4</span></div>
+      </div>
+      <div>
+        <div class="ctrl-title">Spring&ndash;Mass</div>
+        <div class="cr"><label>Mass m</label><input type="range" min="1" max="10" value="4" step="1" id="sM"><span class="cv" id="vM">4</span></div>
+        <div class="cr"><label>Spring const. k</label><input type="range" min="1" max="10" value="4" step="1" id="sK"><span class="cv" id="vK">4</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="eq-sec" id="equations">
+  <div class="reveal">
+    <p class="sec-label">03 &mdash; The Mathematics</p>
+    <h2 class="sec-title">One equation, two interpretations</h2>
+    <p class="sec-body">The same second-order ODE governs both systems. Substituting symbols moves you between worlds.</p>
+  </div>
+  <div class="eq-cards reveal" style="transition-delay:.15s">
+    <div class="eq-card">
+      <div class="eq-card-lbl">Governing ODE</div>
+      <div class="eq-formula">y&#776; + <span class="ha">&omega;&sup2;</span>y = 0</div>
+      <div class="eq-desc">Universal form. Replace y with Q (charge) or x (position) &mdash; the equation is the same.</div>
+    </div>
+    <div class="eq-card">
+      <div class="eq-card-lbl">LC Circuit</div>
+      <div class="eq-formula"><span class="hp">L</span>&middot;Q&#776; + Q/<span class="hp">C</span> = 0</div>
+      <div class="eq-desc">L provides inertia against current change. 1/C is the electric restoring "stiffness".</div>
+    </div>
+    <div class="eq-card">
+      <div class="eq-card-lbl">Spring&ndash;Mass</div>
+      <div class="eq-formula"><span class="ht">m</span>&middot;x&#776; + <span class="ht">k</span>x = 0</div>
+      <div class="eq-desc">m resists velocity changes. k is the restoring force pulling back to equilibrium.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">Oscillation Analogy<span>An interactive physics explainer</span></div>
+  <div class="fr">
+    Created by <strong>Adam</strong><br>
+    Mr. Steve's smartest &amp; favourite student &#11088;<br>
+    <span style="font-size:11px">Physics &middot; Electromagnetism &middot; Classical Mechanics</span>
+  </div>
+</footer>
+
+<script>
+var lcCvs = document.getElementById('lcC');
+var spCvs = document.getElementById('spC');
+var lx = lcCvs.getContext('2d');
+var sx = spCvs.getContext('2d');
+
+var L=4, C=4, M=4, K=4, T=0;
+var fc=0, ft=Date.now();
+
+var C_INK='#0e0d0b', C_PAPER='#f5f2eb', C_BORDER='rgba(14,13,11,0.14)';
+var C_PUR='#4a3fa5', C_PUR2='#9b96e0';
+var C_TEA='#0d6e54', C_TEA2='#3daa88';
+var C_AMB='#b86e10', C_MUT='#7a7669';
+
+function resize() {
+  var lw = lcCvs.parentElement.clientWidth - 40;
+  var sw = spCvs.parentElement.clientWidth - 40;
+  lcCvs.width = Math.max(lw,80); lcCvs.height = 200;
+  spCvs.width = Math.max(sw,80); spCvs.height = 200;
+}
+
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.arcTo(x+w, y, x+w, y+r, r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.arcTo(x+w, y+h, x+w-r, y+h, r);
+  ctx.lineTo(x+r, y+h);
+  ctx.arcTo(x, y+h, x, y+h-r, r);
+  ctx.lineTo(x, y+r);
+  ctx.arcTo(x, y, x+r, y, r);
+  ctx.closePath();
+}
+
+function drawLC(Q, I, w) {
+  var W=lcCvs.width, H=lcCvs.height;
+  lx.clearRect(0,0,W,H);
+  lx.fillStyle=C_PAPER; rr(lx,0,0,W,H,6); lx.fill();
+
+  var cx=W/2, cy=H/2, r=Math.min(W,H)*0.32;
+  var rx=cx-r, ry=cy-r*0.54, rw=r*2, rh=r*1.08;
+
+  // Circuit box
+  lx.strokeStyle=C_BORDER; lx.lineWidth=1;
+  rr(lx, rx, ry, rw, rh, 8); lx.stroke();
+
+  // Capacitor
+  var capX=rx, gH=r*0.24, sep=9;
+  lx.strokeStyle=C_PUR; lx.lineWidth=2.5;
+  lx.beginPath(); lx.moveTo(capX,cy-gH); lx.lineTo(capX,cy+gH); lx.stroke();
+  lx.beginPath(); lx.moveTo(capX-sep,cy-gH); lx.lineTo(capX-sep,cy+gH); lx.stroke();
+  var qa=Math.min(Math.abs(Q)*0.5,0.5);
+  lx.fillStyle=Q>=0?'rgba(74,63,165,'+qa+')':'rgba(184,110,16,'+qa+')';
+  lx.fillRect(capX-sep+1, cy-gH, sep-1, gH*2);
+  lx.fillStyle=C_PUR; lx.font='11px Courier New,monospace';
+  lx.textAlign='center'; lx.textBaseline='middle';
+  lx.fillText('C', capX-sep/2, cy+gH+16);
+
+  // Inductor
+  var indX=rx+rw, nC=6, cH=rh/nC;
+  lx.strokeStyle=C_AMB; lx.lineWidth=2;
+  lx.beginPath();
+  for(var i=0;i<nC;i++){
+    var y0=ry+cH*i, y1=y0+cH;
+    lx.moveTo(indX,y0);
+    lx.bezierCurveTo(indX+16,y0,indX+16,y1,indX,y1);
+  }
+  lx.stroke();
+  lx.fillStyle=C_AMB;
+  lx.textAlign='center'; lx.textBaseline='middle';
+  lx.fillText('L', indX+20, cy);
+
+  // Current arrow
+  var dir=I>=0?1:-1, aw=22, topY=ry;
+  lx.strokeStyle=C_PUR2; lx.lineWidth=1.5;
+  lx.beginPath(); lx.moveTo(cx-aw,topY); lx.lineTo(cx+aw,topY); lx.stroke();
+  lx.beginPath();
+  lx.moveTo(cx+dir*aw-dir*8, topY-4);
+  lx.lineTo(cx+dir*aw, topY);
+  lx.lineTo(cx+dir*aw-dir*8, topY+4);
+  lx.stroke();
+
+  // Phasor
+  var pR=18, pX=W-26, pY=H-26;
+  lx.strokeStyle=C_BORDER; lx.lineWidth=0.8;
+  lx.beginPath(); lx.arc(pX,pY,pR,0,Math.PI*2); lx.stroke();
+  lx.strokeStyle=C_PUR; lx.lineWidth=1.5;
+  lx.beginPath(); lx.moveTo(pX,pY);
+  lx.lineTo(pX+pR*Math.cos(-w*T), pY+pR*Math.sin(-w*T)); lx.stroke();
+  lx.fillStyle=C_MUT; lx.font='9px Courier New,monospace';
+  lx.textAlign='center'; lx.textBaseline='middle';
+  lx.fillText('\u03c6', pX, pY);
+}
+
+function drawSpring(xv, v, w) {
+  var W=spCvs.width, H=spCvs.height;
+  sx.clearRect(0,0,W,H);
+  sx.fillStyle=C_PAPER; rr(sx,0,0,W,H,6); sx.fill();
+
+  var cx=W/2, wallY=22, restY=H*0.54;
+  var massR=22, amp=H*0.27, massY=restY+xv*amp;
+
+  // Ceiling
+  sx.fillStyle=C_BORDER; sx.fillRect(cx-52,wallY-6,104,6);
+  for(var i=0;i<9;i++){
+    sx.strokeStyle=C_BORDER; sx.lineWidth=1;
+    sx.beginPath(); sx.moveTo(cx-52+i*13,wallY-6); sx.lineTo(cx-52+i*13-8,wallY-15); sx.stroke();
+  }
+
+  // Equilibrium
+  sx.strokeStyle=C_BORDER; sx.lineWidth=0.8;
+  sx.setLineDash([4,4]);
+  sx.beginPath(); sx.moveTo(cx-62,restY); sx.lineTo(cx+62,restY); sx.stroke();
+  sx.setLineDash([]);
+  sx.fillStyle=C_MUT; sx.font='9px Courier New,monospace';
+  sx.textAlign='left'; sx.textBaseline='middle';
+  sx.fillText('x=0', cx+64, restY);
+
+  // Spring
+  var sTop=wallY, sBot=massY-massR, nCoils=12, coilW=18;
+  sx.strokeStyle=C_TEA; sx.lineWidth=1.8;
+  sx.beginPath(); sx.moveTo(cx,sTop);
+  for(var j=0;j<=nCoils;j++){
+    var sy=sTop+(sBot-sTop)*(j/nCoils);
+    var sxj=cx+(j%2===0?-coilW:coilW);
+    if(j===0) sx.lineTo(cx,sy); else sx.lineTo(sxj,sy);
+  }
+  sx.lineTo(cx,sBot); sx.stroke();
+
+  // Mass
+  sx.fillStyle='rgba(74,63,165,0.1)';
+  sx.strokeStyle=C_PUR; sx.lineWidth=1.5;
+  sx.beginPath(); sx.arc(cx,massY,massR,0,Math.PI*2); sx.fill(); sx.stroke();
+  sx.fillStyle=C_PUR; sx.font='bold 12px Courier New,monospace';
+  sx.textAlign='center'; sx.textBaseline='middle';
+  sx.fillText('m', cx, massY);
+
+  // Velocity arrow
+  if(Math.abs(v)>0.05){
+    var d=v>0?1:-1, len=Math.min(Math.abs(v)*38,38), ay=massY+massR+5;
+    sx.strokeStyle=C_TEA2; sx.lineWidth=1.5;
+    sx.beginPath(); sx.moveTo(cx,ay); sx.lineTo(cx,ay+d*len); sx.stroke();
+    sx.beginPath();
+    sx.moveTo(cx-5,ay+d*len-d*7);
+    sx.lineTo(cx,ay+d*len);
+    sx.lineTo(cx+5,ay+d*len-d*7);
+    sx.stroke();
+  }
+
+  // Phasor
+  var pR=18, pX2=W-26, pY2=H-26;
+  sx.strokeStyle=C_BORDER; sx.lineWidth=0.8;
+  sx.beginPath(); sx.arc(pX2,pY2,pR,0,Math.PI*2); sx.stroke();
+  sx.strokeStyle=C_TEA; sx.lineWidth=1.5;
+  sx.beginPath(); sx.moveTo(pX2,pY2);
+  sx.lineTo(pX2+pR*Math.cos(-w*T), pY2+pR*Math.sin(-w*T)); sx.stroke();
+  sx.fillStyle=C_MUT; sx.font='9px Courier New,monospace';
+  sx.textAlign='center'; sx.textBaseline='middle';
+  sx.fillText('\u03c6', pX2, pY2);
+}
+
+function loop() {
+  T += 0.025;
+  fc++;
+  var now=Date.now();
+  if(now-ft>=1000){ document.getElementById('fps').textContent=fc+' fps'; fc=0; ft=now; }
+
+  var wLC=1/Math.sqrt(L*C);
+  var wSP=Math.sqrt(K/M);
+  var Q=Math.cos(wLC*T), I=-Math.sin(wLC*T);
+  var xv=Math.cos(wSP*T), vv=-Math.sin(wSP*T);
+
+  drawLC(Q, I, wLC);
+  drawSpring(xv, vv, wSP);
+
+  var phase=((wLC*T)%(2*Math.PI))*180/Math.PI;
+  document.getElementById('mPhase').textContent = Math.round(phase)+'\u00b0';
+  document.getElementById('mQ').textContent = Q.toFixed(2);
+  document.getElementById('mI').textContent = I.toFixed(2);
+  document.getElementById('mT').textContent = (2*Math.PI/wLC).toFixed(2)+'s';
+
+  requestAnimationFrame(loop);
+}
+
+function bind(id, vId, cb){
+  document.getElementById(id).addEventListener('input', function(){
+    document.getElementById(vId).textContent = this.value;
+    cb(parseFloat(this.value));
+  });
+}
+bind('sL','vL',function(v){L=v;});
+bind('sC','vC',function(v){C=v;});
+bind('sM','vM',function(v){M=v;});
+bind('sK','vK',function(v){K=v;});
+
+resize();
+window.addEventListener('resize', resize);
+requestAnimationFrame(loop);
+
+// Scroll reveal
+var obs = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold:0.08});
+document.querySelectorAll('.reveal').forEach(function(el){ obs.observe(el); });
+</script>
+</body>
